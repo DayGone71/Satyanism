@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Satyan</title>
+
+<style>
+
+html, body{
+    margin:0;
+    width:100%;
+    height:100%;
+}
+
+body{
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    background:
+        radial-gradient(circle,
+            #7b0000 0%,
+            #1b0000 18%,
+            #000000 42%,
+            #000000 72%,
+            #140022 88%,
+            #5f00ff 100%);
+
+    font-family: Georgia, "Times New Roman", serif;
+    color:white;
+
+    overflow:hidden;
+}
+
+.circle{
+
+    width:min(70vw,650px);
+    height:min(70vw,650px);
+
+    border:1px solid rgba(255,255,255,.07);
+    border-radius:50%;
+
+    box-shadow:
+    inset 0 0 40px rgba(255,255,255,.10),
+    0 0 20px rgba(255,0,0,.05),
+    0 0 60px rgba(120,0,255,.10);
+
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+
+    text-align:center;
+
+    backdrop-filter: blur(2px);
+}
+
+h1{
+
+    margin:0;
+    font-size:4.8rem;
+    font-weight:400;
+    letter-spacing:.08em;
+}
+
+.quote{
+
+    margin-top:1.8rem;
+
+    width:75%;
+
+    font-size:1.25rem;
+    font-style:italic;
+
+    line-height:1.8;
+    color:rgba(255,255,255,.82);
+}
+
+@media (max-width:700px){
+
+    h1{
+        font-size:3rem;
+    }
+
+    .quote{
+        width:82%;
+        font-size:1rem;
+    }
+
+}
+
+</style>
+</head>
+<body>
+
+<div class="circle">
+
+    <h1>Satyan</h1>
+
+    <div class="quote">
+        "One engaged in the struggle to Know Truth and Understand Wisdom."
+    </div>
+
+</div>
+
+</body>
+</html>

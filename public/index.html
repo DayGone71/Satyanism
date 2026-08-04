@@ -35,10 +35,18 @@ body{
     overflow:hidden;
 }
 
-.circle{
+.stage{
+
+    position:relative;
 
     width:min(70vw,650px);
     height:min(70vw,650px);
+}
+
+.circle{
+
+    position:absolute;
+    inset:0;
 
     border:1px solid rgba(255,255,255,.07);
     border-radius:50%;
@@ -56,6 +64,8 @@ body{
     text-align:center;
 
     backdrop-filter: blur(2px);
+
+    cursor:pointer;
 }
 
 h1{
@@ -93,18 +103,31 @@ h1{
 }
 
 </style>
+<link rel="stylesheet" href="nav-circle.css">
 </head>
 <body>
 
-<div class="circle">
+<div class="stage" id="stage">
 
-    <h1>Satyan</h1>
+    <div class="circle" id="circle">
 
-    <div class="quote">
-        "One engaged in the struggle to Know Truth and Understand Wisdom."
+        <div class="wordmark-layer" id="wordmarkLayer">
+
+            <h1>Satyan</h1>
+
+            <div class="quote">
+                "One engaged in the struggle to<br>Know Truth and Understand<br>Wisdom."
+            </div>
+
+        </div>
+
     </div>
 
+    <svg class="nav-ring" id="navRing" viewBox="0 0 400 400"></svg>
+
 </div>
+
+<script src="nav-circle.js"></script>
 
 </body>
 </html>

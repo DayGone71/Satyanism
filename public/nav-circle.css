@@ -1,0 +1,81 @@
+/* --- Nav Circle: wordmark <-> ring toggle --- */
+
+.wordmark-layer{
+    width:100%;
+    height:100%;
+
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+
+    transition: opacity .6s ease;
+}
+
+.wordmark-layer.hidden{
+    opacity:0;
+    pointer-events:none;
+}
+
+/* --- Nav Circle: the ring itself --- */
+
+.nav-ring{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    overflow:visible;
+
+    opacity:0;
+    pointer-events:none;
+    transition: opacity .6s ease;
+}
+
+.nav-ring.visible{
+    opacity:1;
+    pointer-events:auto;
+}
+
+.division-cap{
+    fill:none;
+    stroke-linecap:round;
+    transition: filter .25s ease, stroke .25s ease;
+}
+
+.division-cap.active{
+    stroke:#b33a3a;
+    cursor:pointer;
+    filter: drop-shadow(0 0 6px rgba(179,20,20,.65));
+}
+
+.division-cap.active:hover,
+.division-cap.active:focus-visible{
+    filter: drop-shadow(0 0 14px rgba(179,20,20,.85));
+}
+
+.division-cap.active:focus-visible{
+    outline:2px solid white;
+    outline-offset:4px;
+}
+
+.division-cap.inactive{
+    stroke:rgba(255,255,255,.12);
+}
+
+.division-label{
+    font-family: Georgia, "Times New Roman", serif;
+    font-size:11px;
+    fill:white;
+    text-anchor:middle;
+    dominant-baseline:middle;
+    pointer-events:none;
+}
+
+.division-label.inactive{
+    fill:rgba(255,255,255,.35);
+}
+
+@media (prefers-reduced-motion: reduce){
+    .wordmark-layer, .nav-ring{ transition:none; }
+}

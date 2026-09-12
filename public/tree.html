@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tree</title>
+
+<style>
+
+  :root{
+    --void:#05040a;
+    --void-edge:#0d0a1c;
+    --line:rgba(180,170,220,.28);
+    --unlit-fill:rgba(255,255,255,.05);
+    --unlit-stroke:rgba(200,190,230,.4);
+  }
+
+  html,body{
+    margin:0;
+    width:100%;
+    height:100%;
+    overflow:hidden;
+  }
+
+  body{
+    position:relative;
+
+    background:radial-gradient(circle at 50% 32%, var(--void-edge) 0%, var(--void) 72%);
+    font-family:Georgia,"Times New Roman",serif;
+    color:#eee;
+  }
+
+  a.home{
+    position:fixed;
+    top:14px;
+    left:18px;
+    z-index:5;
+
+    font-size:.85rem;
+    letter-spacing:.06em;
+    color:#ccc;
+    opacity:.5;
+    text-decoration:none;
+    transition:opacity .2s ease;
+  }
+  a.home:hover{ opacity:.9; }
+
+  /* Shared style for the small round corner buttons (paint, lightning). */
+  .icon-btn{
+    position:fixed;
+    left:18px;
+    z-index:5;
+
+    width:36px;
+    height:36px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    font-family:inherit;
+    font-size:1.15rem;
+    line-height:1;
+    color:inherit;
+    text-decoration:none;
+
+    background:rgba(20,16,36,.45);
+    border:1px solid rgba(180,170,220,.3);
+    border-radius:50%;
+    cursor:pointer;
+
+    opacity:.55;
+    transition:opacity .2s ease, background-color .2s ease;
+  }
+
+  .icon-btn:hover{
+    opacity:1;
+    background:rgba(20,16,36,.7);
+  }
+
+  /* Paint button — links to the source for this page's color scheme.
+     Purely a reference link; doesn't touch anything else on the page. */
+  .paint-btn{ bottom:18px; }
+
+  /* Lightning button — plays the Lightning Flash emanation. Sits directly
+     above the paint button, not beside it. */
+  .lightning-btn{ bottom:64px; }
+
+  /* Charging state: held down, building toward the full emanation. */
+  .lightning-btn.charging{
+    animation: chargeShake .12s linear infinite, chargeGlow 2s ease-in forwards;
+  }
+
+  @keyframes chargeShake{
+    0%, 100% { transform:translate(0,0); }
+    25%      { transform:translate(-1.5px, 1px); }
+    50%      { transform:translate(1.5px, -1px); }
+    75%      { transform:translate(-1px, -1.5px); }
+  }
+
+  @keyframes chargeGlow{
+    0%   { box-shadow:0 0 0 rgba(255,220,80,0); }
+    100% { box-shadow:0 0 18px 5px rgba(255,220,80,.9); }
+  }
+
+  /* --- main tree stage: always fits, never scrolls --- */
+  .tree-stage{
+    position:fixed;
+    inset:0;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .tree-svg{
+    height:92vh;
+    width:92vw;
+    max-width:100%;
+    max-height:100%;
+    overflow:visible;
+  }
+
+  .path-line{
+    stroke:var(--line);
+    stroke-width:1.5;
+    fill:none;
+    transition:stroke .4s ease, stroke-width .4s ease, filter .4s ease;
+  }
+
+  .sephirah{
+    cursor:pointer;
+  }
+
+  .sphere{
+    fill:var(--unlit-fill);
+    stroke:var(--unlit-stroke);
+    stroke-width:1.5;
+    transition:fill .3s ease, filter .3s ease, stroke .3s ease;
+  }
+
+  .sephirah:hover .sphere{
+    stroke:rgba(255,255,255,.75);
+  }
+
+  /* Da'at — not a true Sephirah, so no visible trace by default. Only
+     appears after a sustained hover, and only fades back out if it
+     hasn't been clicked. */
+  .daat-sphere{
+    fill:rgba(255,255,255,.04);
+    stroke:rgba(180,160,220,.6);
+    stroke-width:1.3;
+    stroke-dasharray:4 4;
+
+    opacity:0;
+    transition:opacity 2s ease, filter 2s ease;
+  }
+
+  .daat-sphere.visible{
+    opacity:1;
+    filter:drop-shadow(0 0 10px rgba(150,130,190,.6));
+  }
+
+  /* --- mini tree widget: draggable, purely decorative, already lit --- */
+  .mini-tree-widget{
+    position:fixed;
+    right:26px;
+    bottom:26px;
+    z-index:6;
+
+    width:120px;
+
+    padding:10px;
+    background:rgba(20,16,36,.45);
+    border:1px solid rgba(180,170,220,.3);
+    border-radius:10px;
+    box-shadow:0 8px 28px rgba(0,0,0,.5), 0 0 30px rgba(120,90,200,.15);
+    backdrop-filter:blur(3px);
+
+    cursor:grab;
+    touch-action:none;
+    user-select:none;
+  }
+
+  .mini-tree-widget.dragging{
+    cursor:grabbing;
+  }
+
+  .mini-tree-svg{
+    display:block;
+    width:100%;
+    height:auto;
+    overflow:visible;
+    pointer-events:none;
+  }
+
+  /* --- hover tooltip --- */
+  .tooltip{
+    position:fixed;
+    left:0;
+    top:0;
+    z-index:8;
+
+    transform:translate(-50%,-100%);
+    padding:.4rem .7rem;
+
+    background:rgba(20,16,36,.9);
+    border:1px solid rgba(180,170,220,.4);
+    border-radius:8px;
+
+    text-align:center;
+    white-space:nowrap;
+    pointer-events:none;
+
+    opacity:0;
+    transition:opacity .15s ease;
+  }
+
+  .tooltip.visible{ opacity:1; }
+
+  .tooltip .heb{
+    font-size:1.1rem;
+    display:block;
+  }
+
+  .tooltip .eng{
+    font-size:.75rem;
+    font-style:italic;
+    letter-spacing:.05em;
+    color:rgba(230,225,240,.75);
+    display:block;
+  }
+
+</style>
+</head>
+<body>
+
+<a class="home" href="index.html">&larr; Satyan</a>
+
+<button type="button" class="icon-btn lightning-btn" id="lightningBtn" title="Play the Lightning Flash">&#9889;</button>
+
+<!-- TODO: once the Reading Room has a Materials section, point this at
+     the in-site copy instead of the external reference. -->
+<a class="icon-btn paint-btn" href="https://globalspiritualstudies.com/liber-777-correspondences/" target="_blank" rel="noopener" title="Source for this color scheme (Liber 777 — Queen Scale)">&#127912;</a>
+
+<div class="tree-stage">
+  <svg class="tree-svg" id="mainTree" viewBox="0 0 400 700"></svg>
+</div>
+
+<div class="mini-tree-widget" id="miniTreeWidget">
+  <svg class="mini-tree-svg" id="miniTree" viewBox="0 0 400 700"></svg>
+</div>
+
+<div class="tooltip" id="tooltip">
+  <span class="heb" id="tooltipHeb"></span>
+  <span class="eng" id="tooltipEng"></span>
+</div>
+
+<script>
+(function(){
+  const ns = "http://www.w3.org/2000/svg";
+
+  // Standard Golden Dawn attribution — the same 22 Sephirot-path
+  // connections used for the Major Arcana's Tree-of-Life mapping in
+  // tarot.html, so the two stay consistent with each other.
+  const SEPHIROT = [
+    { key:"kether",    name:"Kether",    hebrew:"כתר",    translation:"Crown",         x:200, y:55,  color:"#f5f5f5", glow:"rgba(255,255,255,.85)" },
+    { key:"chokmah",   name:"Chokmah",   hebrew:"חכמה",   translation:"Wisdom",        x:320, y:135, color:"#b7b7c2", glow:"rgba(190,190,205,.8)"  },
+    { key:"binah",     name:"Binah",     hebrew:"בינה",   translation:"Understanding", x:80,  y:135, color:"#3a2a45", glow:"rgba(160,90,210,.75)"  },
+    { key:"chesed",    name:"Chesed",    hebrew:"חסד",    translation:"Mercy",         x:320, y:300, color:"#3d7bf0", glow:"rgba(65,125,240,.8)"   },
+    { key:"geburah",   name:"Geburah",   hebrew:"גבורה",  translation:"Severity",      x:80,  y:300, color:"#d8342f", glow:"rgba(220,60,55,.8)"    },
+    { key:"tiphareth", name:"Tiphareth", hebrew:"תפארת",  translation:"Beauty",        x:200, y:380, color:"#f1c232", glow:"rgba(240,200,60,.85)"  },
+    { key:"netzach",   name:"Netzach",   hebrew:"נצח",    translation:"Victory",       x:320, y:500, color:"#33a862", glow:"rgba(55,185,115,.8)"   },
+    { key:"hod",       name:"Hod",       hebrew:"הוד",    translation:"Glory",         x:80,  y:500, color:"#e6822a", glow:"rgba(230,140,45,.8)"   },
+    { key:"yesod",     name:"Yesod",     hebrew:"יסוד",   translation:"Foundation",    x:200, y:560, color:"#9748b8", glow:"rgba(165,75,195,.8)"   },
+    // Malkuth's Queen Scale attribution is quartered, not a single color —
+    // citrine / olive / russet / black, one per quadrant.
+    { key:"malkuth",   name:"Malkuth",   hebrew:"מלכות",  translation:"Kingdom",       x:200, y:650,
+      quarters:[
+        { d:"M 200 650 L 200 620 A 30 30 0 0 1 230 650 Z", color:"#b8a23c", glow:"rgba(200,175,70,.8)" },  // NE — citrine
+        { d:"M 200 650 L 230 650 A 30 30 0 0 1 200 680 Z", color:"#7b3f26", glow:"rgba(170,90,55,.8)"  },  // SE — russet
+        { d:"M 200 650 L 200 680 A 30 30 0 0 1 170 650 Z", color:"#1c1c1c", glow:"rgba(120,120,130,.55)" }, // SW — black
+        { d:"M 200 650 L 170 650 A 30 30 0 0 1 200 620 Z", color:"#6b6b28", glow:"rgba(150,150,70,.8)"  }  // NW — olive
+      ]
+    }
+  ];
+
+  // Da'at ("Knowledge") — the non-Sephirah, sitting in the Abyss between
+  // the Supernal Triad and the rest of the tree. Not part of the 22 paths;
+  // drawn as a hidden, dotted circle rather than a normal lit sphere.
+  const DAAT = {
+    key:"daat", name:"Da'at", hebrew:"דעת", translation:"Knowledge",
+    x:200, y:220
+  };
+
+  const PATHS = [
+    ["kether","chokmah"], ["kether","binah"], ["kether","tiphareth"],
+    ["chokmah","binah"], ["chokmah","tiphareth"], ["chokmah","chesed"],
+    ["binah","tiphareth"], ["binah","geburah"],
+    ["chesed","geburah"], ["chesed","tiphareth"], ["chesed","netzach"],
+    ["geburah","tiphareth"], ["geburah","hod"],
+    ["tiphareth","netzach"], ["tiphareth","yesod"], ["tiphareth","hod"],
+    ["netzach","hod"], ["netzach","yesod"], ["netzach","malkuth"],
+    ["hod","yesod"], ["hod","malkuth"],
+    ["yesod","malkuth"]
+  ];
+
+  // King Scale — the scale traditionally used to color the 22 paths
+  // (Queen Scale colors the Sephirot instead). Each path's color comes
+  // from its Hebrew letter's Sefer Yetzirah category: 3 Mothers (elements),
+  // 7 Doubles (planets), 12 Simples (zodiac signs) — same letter-per-path
+  // mapping used for the Major Arcana in tarot.html.
+  const PATH_DATA = {
+    "kether|chokmah":    { letter:"Aleph",  color:"#f5efa0", glow:"rgba(240,230,150,.8)" },
+    "kether|binah":      { letter:"Beth",   color:"#f0e050", glow:"rgba(235,220,80,.8)"  },
+    "kether|tiphareth":  { letter:"Gimel",  color:"#3a6fd8", glow:"rgba(60,110,220,.8)"  },
+    "chokmah|binah":     { letter:"Daleth", color:"#1fae6e", glow:"rgba(40,180,110,.8)"  },
+    "chokmah|tiphareth": { letter:"Heh",    color:"#e8321f", glow:"rgba(230,50,30,.8)"   },
+    "chokmah|chesed":    { letter:"Vav",    color:"#e85a1f", glow:"rgba(230,90,30,.8)"   },
+    "binah|tiphareth":   { letter:"Zayin",  color:"#f2871a", glow:"rgba(240,135,25,.8)"  },
+    "binah|geburah":     { letter:"Cheth",  color:"#d9a441", glow:"rgba(215,165,65,.8)"  },
+    "chesed|geburah":    { letter:"Teth",   color:"#c8d84a", glow:"rgba(200,215,75,.8)"  },
+    "chesed|tiphareth":  { letter:"Yod",    color:"#8fd84a", glow:"rgba(145,215,75,.8)"  },
+    "chesed|netzach":    { letter:"Kaph",   color:"#8b4fc7", glow:"rgba(140,80,200,.8)"  },
+    "geburah|tiphareth": { letter:"Lamed",  color:"#1fae6e", glow:"rgba(40,180,110,.8)"  },
+    "geburah|hod":       { letter:"Mem",    color:"#1a3a8f", glow:"rgba(40,70,160,.8)"   },
+    "tiphareth|netzach": { letter:"Nun",    color:"#2fae9e", glow:"rgba(50,180,165,.8)"  },
+    "tiphareth|yesod":   { letter:"Samekh", color:"#3a6fd8", glow:"rgba(60,110,220,.8)"  },
+    "tiphareth|hod":     { letter:"Ayin",   color:"#3f3f8f", glow:"rgba(75,75,160,.8)"   },
+    "netzach|hod":       { letter:"Peh",    color:"#e8321f", glow:"rgba(230,50,30,.8)"   },
+    "netzach|yesod":     { letter:"Tzaddi", color:"#8b4fc7", glow:"rgba(140,80,200,.8)"  },
+    "netzach|malkuth":   { letter:"Qoph",   color:"#8f1f4a", glow:"rgba(160,40,90,.8)"   },
+    "hod|yesod":         { letter:"Resh",   color:"#f2871a", glow:"rgba(240,135,25,.8)"  },
+    "hod|malkuth":       { letter:"Shin",   color:"#ff5a1f", glow:"rgba(255,90,30,.8)"   },
+    "yesod|malkuth":     { letter:"Tav",    color:"#3f3f8f", glow:"rgba(75,75,160,.8)"   }
+  };
+
+  const RADIUS = 30;
+
+  function byKey(key){
+    return SEPHIROT.find(s => s.key === key);
+  }
+
+  function lightNode(visuals, node){
+    if (node.quarters) {
+      visuals.forEach((el, i) => {
+        const q = node.quarters[i];
+        el.style.fill = q.color;
+        el.style.stroke = "rgba(255,255,255,.7)";
+        el.style.filter = `drop-shadow(0 0 6px ${q.glow})`;
+      });
+    } else {
+      const el = visuals[0];
+      el.style.fill = node.color;
+      el.style.stroke = "rgba(255,255,255,.7)";
+      el.style.filter =
+        `drop-shadow(0 0 8px ${node.glow}) drop-shadow(0 0 22px ${node.glow})`;
+    }
+  }
+
+  function unlightNode(visuals){
+    visuals.forEach(el => {
+      el.style.fill = "";
+      el.style.stroke = "";
+      el.style.filter = "none";
+    });
+  }
+
+  // Which Sephirot are currently lit — shared by the main tree and the
+  // mini widget, so the mini one always mirrors this live configuration.
+  const litSpheres = new Set();
+
+  // Builds one tree diagram into `container` and returns handles to its
+  // elements so updateVisuals() can restyle them later without rebuilding.
+  // When `interactive` is true, clicking a sphere toggles it in the shared
+  // litSpheres set (which redraws both trees); otherwise it's inert.
+  function buildTree(container, { interactive }){
+    const nodeVisuals = {};
+    const pathLines = {};
+
+    PATHS.forEach(([a, b]) => {
+      const na = byKey(a), nb = byKey(b);
+      const line = document.createElementNS(ns, "line");
+      line.setAttribute("x1", na.x);
+      line.setAttribute("y1", na.y);
+      line.setAttribute("x2", nb.x);
+      line.setAttribute("y2", nb.y);
+      line.classList.add("path-line");
+      container.appendChild(line);
+      pathLines[`${a}|${b}`] = line;
+    });
+
+    SEPHIROT.forEach(node => {
+      const g = document.createElementNS(ns, "g");
+      g.classList.add("sephirah");
+
+      let visuals;
+
+      if (node.quarters) {
+        visuals = node.quarters.map(q => {
+          const path = document.createElementNS(ns, "path");
+          path.setAttribute("d", q.d);
+          path.classList.add("sphere");
+          g.appendChild(path);
+          return path;
+        });
+      } else {
+        const circle = document.createElementNS(ns, "circle");
+        circle.setAttribute("cx", node.x);
+        circle.setAttribute("cy", node.y);
+        circle.setAttribute("r", RADIUS);
+        circle.classList.add("sphere");
+        g.appendChild(circle);
+        visuals = [circle];
+      }
+
+      nodeVisuals[node.key] = visuals;
+
+      if (interactive) {
+        g.addEventListener("click", () => {
+          if (litSpheres.has(node.key)) litSpheres.delete(node.key);
+          else litSpheres.add(node.key);
+          updateVisuals();
+        });
+
+        g.addEventListener("mouseenter", () => showTooltip(g, node));
+        g.addEventListener("mouseleave", hideTooltip);
+      }
+
+      container.appendChild(g);
+    });
+
+    return { nodeVisuals, pathLines };
+  }
+
+  // Restyles both trees to match litSpheres — lit Sephirot glow their
+  // Queen Scale color, and a path glows its King Scale color the moment
+  // both of its endpoints are lit.
+  function updateVisuals(){
+    [mainTree, miniTree].forEach(tree => {
+      SEPHIROT.forEach(node => {
+        const visuals = tree.nodeVisuals[node.key];
+        if (litSpheres.has(node.key)) lightNode(visuals, node);
+        else unlightNode(visuals);
+      });
+
+      PATHS.forEach(([a, b]) => {
+        const line = tree.pathLines[`${a}|${b}`];
+        if (litSpheres.has(a) && litSpheres.has(b)) {
+          const pd = PATH_DATA[`${a}|${b}`];
+          line.style.stroke = pd.color;
+          line.style.strokeWidth = 2.5;
+          line.style.filter = `drop-shadow(0 0 6px ${pd.glow})`;
+        } else {
+          line.style.stroke = "";
+          line.style.strokeWidth = "";
+          line.style.filter = "";
+        }
+      });
+    });
+  }
+
+  // The Lightning Flash — the traditional order of emanation from Kether
+  // down to Malkuth. Every step here is one of the 22 paths except
+  // Binah→Chesed, which isn't an official path at all: the Flash leaps
+  // the Abyss right where Da'at sits, the one gap in the whole tree.
+  const EMANATION_ORDER = [
+    "kether", "chokmah", "binah", "chesed", "geburah",
+    "tiphareth", "netzach", "hod", "yesod", "malkuth"
+  ];
+
+  const ABYSS_CROSSING = { color:"#c7bce6", glow:"rgba(180,160,220,.8)" };
+
+  function segmentColor(fromKey, toKey){
+    return PATH_DATA[`${fromKey}|${toKey}`] || PATH_DATA[`${toKey}|${fromKey}`] || ABYSS_CROSSING;
+  }
+
+  function sleep(ms){
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  // Animates a small spark travelling along the main tree from (x1,y1)
+  // to (x2,y2), resolving once it arrives.
+  function animateSpark(x1, y1, x2, y2, color, duration){
+    return new Promise(resolve => {
+      const spark = document.createElementNS(ns, "circle");
+      spark.setAttribute("r", 6);
+      spark.setAttribute("cx", x1);
+      spark.setAttribute("cy", y1);
+      spark.style.fill = color;
+      spark.style.filter = `drop-shadow(0 0 8px ${color})`;
+      mainContent.appendChild(spark);
+
+      const start = performance.now();
+      function tick(now){
+        const t = Math.min((now - start) / duration, 1);
+        spark.setAttribute("cx", x1 + (x2 - x1) * t);
+        spark.setAttribute("cy", y1 + (y2 - y1) * t);
+        if (t < 1) {
+          requestAnimationFrame(tick);
+        } else {
+          spark.remove();
+          resolve();
+        }
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+
+  async function playEmanation(){
+    litSpheres.clear();
+    updateVisuals();
+
+    litSpheres.add(EMANATION_ORDER[0]);
+    updateVisuals();
+    await sleep(300);
+
+    for (let i = 0; i < EMANATION_ORDER.length - 1; i++) {
+      const fromKey = EMANATION_ORDER[i];
+      const toKey = EMANATION_ORDER[i + 1];
+      const from = byKey(fromKey);
+      const to = byKey(toKey);
+      const seg = segmentColor(fromKey, toKey);
+
+      await animateSpark(from.x, from.y, to.x, to.y, seg.color, 450);
+
+      litSpheres.add(toKey);
+      updateVisuals();
+      await sleep(150);
+    }
+  }
+
+  // The regular-click version: only two Sephirot ever lit at once. The
+  // sphere the bolt is heading toward lights the moment it departs, and
+  // the one from two steps back only goes dark once the bolt is halfway
+  // to the next one — so each step briefly overlaps three before settling
+  // back to two.
+  async function playTravelingBolt(){
+    litSpheres.clear();
+    updateVisuals();
+
+    litSpheres.add(EMANATION_ORDER[0]);
+    updateVisuals();
+    await sleep(300);
+
+    for (let i = 0; i < EMANATION_ORDER.length - 1; i++) {
+      const fromKey = EMANATION_ORDER[i];
+      const toKey = EMANATION_ORDER[i + 1];
+      const twoBackKey = EMANATION_ORDER[i - 1];
+      const from = byKey(fromKey);
+      const to = byKey(toKey);
+      const seg = segmentColor(fromKey, toKey);
+
+      litSpheres.add(toKey);
+      updateVisuals();
+
+      const travel = animateSpark(from.x, from.y, to.x, to.y, seg.color, 450);
+
+      await sleep(225); // halfway
+      if (twoBackKey !== undefined) {
+        litSpheres.delete(twoBackKey);
+        updateVisuals();
+      }
+
+      await travel;
+      await sleep(150);
+    }
+  }
+
+  // Shared queue so the two animations (full emanation, traveling bolt)
+  // never run at once and never overlap each other — every trigger plays
+  // start to finish before the next queued one begins.
+  let animationPlaying = false;
+  const animationQueue = [];
+
+  function enqueueAnimation(playFn){
+    if (animationPlaying) {
+      animationQueue.push(playFn);
+      return;
+    }
+    animationPlaying = true;
+    playFn().then(advanceQueue);
+  }
+
+  function advanceQueue(){
+    animationPlaying = false;
+    if (animationQueue.length > 0) {
+      enqueueAnimation(animationQueue.shift());
+    }
+  }
+
+  // Hidden by default. Hover 2s to fade in (and show its label like any
+  // other node). Leave before clicking and it fades back out. Click it
+  // while visible and it stays, permanently.
+  function setupDaat(svg){
+    const g = document.createElementNS(ns, "g");
+    g.classList.add("sephirah", "daat-group");
+
+    const circle = document.createElementNS(ns, "circle");
+    circle.setAttribute("cx", DAAT.x);
+    circle.setAttribute("cy", DAAT.y);
+    circle.setAttribute("r", RADIUS);
+    circle.classList.add("daat-sphere");
+    g.appendChild(circle);
+
+    let revealTimer = null;
+    let revealed = false;
+    let locked = false;
+
+    function reveal(){
+      revealed = true;
+      circle.classList.add("visible");
+      showTooltip(circle, DAAT);
+    }
+
+    g.addEventListener("mouseenter", () => {
+      if (revealed) {
+        showTooltip(circle, DAAT);
+      } else {
+        revealTimer = setTimeout(reveal, 1000);
+      }
+    });
+
+    g.addEventListener("mouseleave", () => {
+      clearTimeout(revealTimer);
+      hideTooltip();
+      if (revealed && !locked) {
+        revealed = false;
+        circle.classList.remove("visible");
+      }
+    });
+
+    g.addEventListener("click", () => {
+      if (revealed) locked = true;
+    });
+
+    svg.appendChild(g);
+  }
+
+  const tooltip = document.getElementById("tooltip");
+  const tooltipHeb = document.getElementById("tooltipHeb");
+  const tooltipEng = document.getElementById("tooltipEng");
+
+  function showTooltip(circle, node){
+    const rect = circle.getBoundingClientRect();
+    tooltipHeb.textContent = node.hebrew;
+    tooltipEng.textContent = node.translation;
+    tooltip.style.left = (rect.left + rect.width / 2) + "px";
+    tooltip.style.top = (rect.top - 8) + "px";
+    tooltip.classList.add("visible");
+  }
+
+  function hideTooltip(){
+    tooltip.classList.remove("visible");
+  }
+
+  // The main tree's lines/spheres live in their own <g>, separate from
+  // Da'at, so clicking a sphere never has to touch (or reset) Da'at's
+  // own hidden/revealed/locked state.
+  const mainTreeSvg = document.getElementById("mainTree");
+  const mainContent = document.createElementNS(ns, "g");
+  mainTreeSvg.appendChild(mainContent);
+
+  const mainTree = buildTree(mainContent, { interactive: true });
+  const miniTree = buildTree(document.getElementById("miniTree"), { interactive: false });
+
+  updateVisuals();
+  setupDaat(mainTreeSvg);
+
+  // A quick tap plays the two-sphere traveling bolt. Holding for 2s (with
+  // a charging spark+shake) instead plays the full emanation.
+  const lightningBtn = document.getElementById("lightningBtn");
+  let chargeTimer = null;
+  let charged = false;
+
+  function cancelCharge(){
+    clearTimeout(chargeTimer);
+    lightningBtn.classList.remove("charging");
+  }
+
+  lightningBtn.addEventListener("pointerdown", () => {
+    charged = false;
+    lightningBtn.classList.add("charging");
+    chargeTimer = setTimeout(() => {
+      charged = true;
+      lightningBtn.classList.remove("charging");
+      enqueueAnimation(playEmanation);
+    }, 2000);
+  });
+
+  lightningBtn.addEventListener("pointerup", () => {
+    cancelCharge();
+    if (!charged) enqueueAnimation(playTravelingBolt);
+  });
+
+  lightningBtn.addEventListener("pointerleave", cancelCharge);
+  lightningBtn.addEventListener("pointercancel", cancelCharge);
+
+  // --- drag the mini tree widget around the page (decorative only) ---
+  const widget = document.getElementById("miniTreeWidget");
+  let dragging = false;
+  let offsetX = 0, offsetY = 0;
+
+  widget.addEventListener("pointerdown", (e) => {
+    dragging = true;
+    widget.classList.add("dragging");
+    widget.setPointerCapture(e.pointerId);
+
+    const rect = widget.getBoundingClientRect();
+    offsetX = e.clientX - rect.left;
+    offsetY = e.clientY - rect.top;
+
+    // switch from right/bottom anchoring to free left/top positioning
+    widget.style.right = "auto";
+    widget.style.bottom = "auto";
+    widget.style.left = rect.left + "px";
+    widget.style.top = rect.top + "px";
+  });
+
+  widget.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+
+    const maxX = window.innerWidth - widget.offsetWidth;
+    const maxY = window.innerHeight - widget.offsetHeight;
+
+    const x = Math.min(Math.max(0, e.clientX - offsetX), maxX);
+    const y = Math.min(Math.max(0, e.clientY - offsetY), maxY);
+
+    widget.style.left = x + "px";
+    widget.style.top = y + "px";
+  });
+
+  function endDrag(e){
+    if (!dragging) return;
+    dragging = false;
+    widget.classList.remove("dragging");
+    if (e.pointerId !== undefined) widget.releasePointerCapture(e.pointerId);
+  }
+
+  widget.addEventListener("pointerup", endDrag);
+  widget.addEventListener("pointercancel", endDrag);
+})();
+</script>
+
+</body>
+</html>

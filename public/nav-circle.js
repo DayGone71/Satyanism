@@ -18,19 +18,19 @@
   // 13 destination slots. Only one is live this release (Reading Room).
   // Remaining 12 are placeholders — dashes for now, symbols later.
   const destinations = [
-    { name: "Reading", active: true },
+    { name: "Reading", active: true, href: "Reading_Room.html" },
     { name: "—", active: false },
     { name: "—", active: false },
     { name: "—", active: false },
     { name: "—", active: false },
     { name: "—", active: false },
     { name: "—", active: false },
+    { name: "Tarot", active: true, href: "tarot.html" },
     { name: "—", active: false },
     { name: "—", active: false },
     { name: "—", active: false },
     { name: "—", active: false },
-    { name: "—", active: false },
-    { name: "—", active: false },
+    { name: "Tree", active: true, href: "tree.html" },
   ];
 
   const CX = 200, CY = 200;
@@ -76,8 +76,12 @@
       path.setAttribute("role", "button");
       path.setAttribute("aria-label", dest.name);
       path.addEventListener("click", () => {
-        // placeholder navigation — wire to the real Reading Room route later
-        alert("Navigate → " + dest.name);
+        if (dest.href) {
+          window.location.href = dest.href;
+        } else {
+          // placeholder navigation — wire to the real route later
+          alert("Navigate → " + dest.name);
+        }
       });
       path.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {

@@ -20,96 +20,42 @@
 
     body {
       margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
       font-family: "Georgia", serif;
       background: radial-gradient(circle at 50% 30%, var(--void-edge) 0%, var(--void) 70%);
       color: #eee;
-      padding-bottom: 15vh;
     }
 
-    /* Top gradient bar */
-    .top-bar {
-      height: 8px;
-      background: linear-gradient(to right, #8b0000, #6a0dad);
-      position: relative;
+    /* Home link — floats in the page corner, outside the tablet's own
+       flow, so it never affects the tablet's layout or sizing. */
+    .home-corner {
+      position: fixed;
+      top: 14px;
+      left: 18px;
+      z-index: 5;
+
+      font-family: "Georgia", serif;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      color: #ccc;
+      text-decoration: none;
+      opacity: 0.5;
+      transition: opacity 0.2s ease;
     }
 
-    /* Symbol box on the right */
-    .symbol-box {
-      position: absolute;
-      right: 8px;
-      top: 8px;
-      width: 48px;
-      height: 48px;
-      background-color: #000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 36px; /* largest font on page */
+    .home-corner:hover,
+    .home-corner:focus-visible {
+      opacity: 0.9;
     }
 
-    /* Reading title with flanking lines */
-    .title-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 32px 16px 24px;
-    }
-
-    .title-line {
-      flex: 1;
-      height: 1px;
-      background-color: #666;
-    }
-
-    .title-text {
-      margin: 0 16px;
-      font-size: 40px;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-    }
-
-    /* Selection boxes row */
-    .selection-row {
-      display: flex;
-      justify-content: center;
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-
-    .selection-box {
-      border: 1px solid #666;
-      padding: 8px 12px;
-      min-width: 180px;
-      text-align: center;
-    }
-
-    .selection-box label {
-      display: block;
-      font-size: 12px;
-      text-transform: uppercase;
-      margin-bottom: 4px;
-      color: #aaa;
-    }
-
-    .selection-box select {
-      width: 100%;
-      background-color: #111;
-      color: #eee;
-      border: 1px solid #666;
-      padding: 4px;
-    }
-
-    /* Big horizontal line */
-    .divider {
-      height: 2px;
-      background-color: #444;
-      margin: 24px 10%;
-    }
-
-    /* Tablet */
+    /* Tablet — the whole page, top to bottom */
     .tablet-wrapper {
+      flex: 1 0 auto;
       display: flex;
       justify-content: center;
+      padding: 20px 0 40px;
       animation: drift 9s ease-in-out infinite;
     }
 
@@ -125,8 +71,12 @@
     .tablet {
       position: relative;
       width: min(90vw, 720px);
+      min-height: 100%;
       margin: 0 16px;
-      padding: 88px 56px 56px;
+      padding: 40px 56px 32px;
+
+      display: flex;
+      flex-direction: column;
 
       background-color: var(--stone-base);
       background-image:
@@ -176,6 +126,52 @@
       background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.05 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
     }
 
+    /* Etched heading, curved to follow the dome */
+    .tablet-head {
+      position: relative;
+      z-index: 1;
+      flex: 0 0 auto;
+      display: flex;
+      justify-content: center;
+    }
+
+    .head-svg {
+      width: min(88%, 460px);
+      height: auto;
+      overflow: visible;
+      display: block;
+    }
+
+    .head-text {
+      font-family: "Georgia", serif;
+      font-size: 40px;
+      letter-spacing: 6px;
+      fill: var(--stone-ink);
+      filter:
+        drop-shadow(-0.5px -0.5px 0 rgba(255,255,255,0.28))
+        drop-shadow(0.5px 0.5px 0.6px rgba(45,32,18,0.55));
+    }
+
+    /* Etched line under the heading, separating it from the text */
+    .head-divider {
+      position: relative;
+      z-index: 1;
+      flex: 0 0 auto;
+      margin: 4px 0 24px;
+      border-top: 1px solid rgba(90, 70, 45, 0.35);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    /* Etched line above the bottom button row */
+    .nav-divider {
+      position: relative;
+      z-index: 1;
+      flex: 0 0 auto;
+      border-top: 1px solid rgba(90, 70, 45, 0.28);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.14);
+      margin: 8px 0 18px;
+    }
+
     .register {
       position: relative;
       margin-bottom: 28px;
@@ -223,98 +219,166 @@
       unicode-bidi: bidi-override;
     }
 
-    /* Chapter / verse boxes */
-    .cv-row {
+    /* --- Text list — landing content, built from whatever `data` contains --- */
+    .text-list-view {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+    }
+
+    .reading-view {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .text-list-view[hidden],
+    .reading-view[hidden] {
+      display: none;
+    }
+
+    .registers {
+      flex: 1;
+    }
+
+    .testament-section + .testament-section {
+      margin-top: 28px;
+    }
+
+    .testament-heading {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(74, 56, 38, 0.6);
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .book-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    /* --- Carved elements: book tiles + bottom nav buttons --- */
+    .carved {
+      font-family: "Georgia", serif;
+      color: var(--stone-ink);
+      background: rgba(74, 56, 38, 0.10);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+
+      box-shadow:
+        inset 0 2px 4px rgba(45, 32, 18, 0.45),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.35);
+
+      transition: background-color 0.2s ease, box-shadow 0.15s ease, opacity 0.2s ease;
+    }
+
+    .carved:hover:not(:disabled) {
+      background: rgba(74, 56, 38, 0.18);
+    }
+
+    .carved:active:not(:disabled) {
+      box-shadow:
+        inset 0 3px 6px rgba(45, 32, 18, 0.6),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.22);
+    }
+
+    .carved:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .book-tile {
+      font-size: 16px;
+      padding: 10px 22px;
+    }
+
+    .tablet-nav {
+      flex: 0 0 auto;
       display: flex;
       justify-content: center;
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-
-    .cv-group {
-      display: flex;
-      gap: 8px;
       align-items: center;
+      gap: 20px;
     }
 
-    .cv-label {
-      font-size: 12px;
-      text-transform: uppercase;
-      color: #aaa;
+    .arrow-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    .cv-box {
-      border: 1px solid #666;
-      padding: 6px 10px;
-      cursor: pointer;
-      min-width: 32px;
-      text-align: center;
-    }
-
-    .cv-box.active {
-      background-color: #444;
+    .list-btn {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
   </style>
 </head>
 <body>
-  <div class="top-bar">
-    <div class="symbol-box">
-      <!-- Linear A character -->
-      𐘀
-    </div>
-  </div>
 
-  <div class="title-row">
-    <div class="title-line"></div>
-    <div class="title-text">Reading</div>
-    <div class="title-line"></div>
-  </div>
+  <a class="home-corner" href="index.html">&larr; Satyan</a>
 
-  <!-- Testament / Book / Language selection -->
-  <div class="selection-row">
-    <div class="selection-box">
-      <label for="testament-select">Testament</label>
-      <select id="testament-select">
-        <option value="ot">Old Testament</option>
-        <option value="nt">New Testament</option>
-      </select>
-    </div>
-
-    <div class="selection-box">
-      <label for="book-select">Book</label>
-      <select id="book-select">
-        <!-- Filled by JS -->
-      </select>
-    </div>
-  </div>
-
-  <!-- Chapter / Verse selection -->
-  <div class="cv-row">
-    <div class="cv-group" id="chapter-group">
-      <span class="cv-label">Chapter</span>
-    </div>
-    <div class="cv-group" id="verse-group">
-      <span class="cv-label">Verse</span>
-    </div>
-  </div>
-
-  <div class="divider"></div>
-
-  <!-- Tablet -->
   <div class="tablet-wrapper">
     <div class="tablet">
-      <div class="register">
-        <div class="register-label">Source Text</div>
-        <div id="source-text" class="register-text"></div>
+
+      <div class="tablet-head">
+        <svg class="head-svg" viewBox="0 0 400 110">
+          <path id="headArc" d="M 20 90 Q 200 18 380 90" fill="none" />
+          <text class="head-text" text-anchor="middle">
+            <textPath href="#headArc" startOffset="50%">READING</textPath>
+          </text>
+        </svg>
       </div>
-      <div class="register">
-        <div class="register-label">Transliteration</div>
-        <div id="translit-text" class="register-text"></div>
+
+      <div class="head-divider"></div>
+
+      <!-- Text list — landing content, built from whatever `data` contains -->
+      <div id="text-list-view" class="text-list-view">
+        <!-- Filled by JS: one section per testament, one carved tile per book -->
       </div>
-      <div class="register">
-        <div class="register-label">King James</div>
-        <div id="kjv-text" class="register-text"></div>
+
+      <!-- Reading content — hidden until a text is chosen from the list -->
+      <div id="reading-view" class="reading-view" hidden>
+
+        <div class="registers">
+          <div class="register">
+            <div class="register-label">Source Text</div>
+            <div id="source-text" class="register-text"></div>
+          </div>
+          <div class="register">
+            <div class="register-label">Transliteration</div>
+            <div id="translit-text" class="register-text"></div>
+          </div>
+          <div class="register">
+            <div class="register-label">King James</div>
+            <div id="kjv-text" class="register-text"></div>
+          </div>
+        </div>
+
+        <div class="nav-divider"></div>
+
+        <div class="tablet-nav">
+          <button type="button" id="prevVerse" class="carved arrow-btn" aria-label="Previous verse">&#10094;</button>
+          <button type="button" id="openList" class="carved list-btn" aria-label="All texts" title="All texts">&#9776;</button>
+          <button type="button" id="nextVerse" class="carved arrow-btn" aria-label="Next verse">&#10095;</button>
+        </div>
+
       </div>
+
     </div>
   </div>
 
@@ -365,75 +429,112 @@
       }
     };
 
-    const testamentSelect = document.getElementById("testament-select");
-    const bookSelect = document.getElementById("book-select");
+    const textListView = document.getElementById("text-list-view");
+    const readingView = document.getElementById("reading-view");
     const sourceText = document.getElementById("source-text");
     const translitText = document.getElementById("translit-text");
     const kjvText = document.getElementById("kjv-text");
-    const chapterGroup = document.getElementById("chapter-group");
-    const verseGroup = document.getElementById("verse-group");
+    const prevVerseBtn = document.getElementById("prevVerse");
+    const nextVerseBtn = document.getElementById("nextVerse");
+    const openListBtn = document.getElementById("openList");
 
-    let currentTestament = "ot";
-    let currentBook = "Genesis";
-    let currentChapter = 1;
-    let currentVerse = 1;
+    let currentTestament = null;
+    let currentBook = null;
+    let currentChapter = null;
+    let currentVerse = null;
 
-    function populateBooks() {
-      bookSelect.innerHTML = "";
-      const books = data[currentTestament].books;
-      Object.keys(books).forEach(bookName => {
-        const opt = document.createElement("option");
-        opt.value = bookName;
-        opt.textContent = bookName;
-        bookSelect.appendChild(opt);
-      });
-      currentBook = bookSelect.value;
+    const TESTAMENT_LABELS = {
+      ot: "Old Testament",
+      nt: "New Testament"
+    };
+
+    function testamentLabel(key) {
+      return TESTAMENT_LABELS[key] || key.toUpperCase();
     }
 
-    function populateChapterVerseSelectors() {
-      const bookData = data[currentTestament].books[currentBook];
-
-      const chapterNumbers = Object.keys(bookData.chapters)
-        .map(Number)
-        .sort((a, b) => a - b);
-      if (!chapterNumbers.includes(currentChapter)) {
-        currentChapter = chapterNumbers[0];
-      }
-
-      chapterGroup.innerHTML = '<span class="cv-label">Chapter</span>';
-      chapterNumbers.forEach(num => {
-        const box = document.createElement("div");
-        box.className = "cv-box" + (num === currentChapter ? " active" : "");
-        box.dataset.chapter = num;
-        box.textContent = num;
-        box.addEventListener("click", () => {
-          currentChapter = num;
-          populateChapterVerseSelectors();
-          updateDisplay();
+    // Ordered (chapter, verse) pairs for a book — the sequence prev/next step through.
+    function getVersePairs(testamentKey, bookName) {
+      const chapters = data[testamentKey].books[bookName].chapters;
+      const pairs = [];
+      Object.keys(chapters).map(Number).sort((a, b) => a - b).forEach(ch => {
+        Object.keys(chapters[ch]).map(Number).sort((a, b) => a - b).forEach(v => {
+          pairs.push([ch, v]);
         });
-        chapterGroup.appendChild(box);
       });
+      return pairs;
+    }
 
-      const verseNumbers = Object.keys(bookData.chapters[currentChapter])
-        .map(Number)
-        .sort((a, b) => a - b);
-      if (!verseNumbers.includes(currentVerse)) {
-        currentVerse = verseNumbers[0];
-      }
+    function currentPairIndex() {
+      const pairs = getVersePairs(currentTestament, currentBook);
+      return pairs.findIndex(([c, v]) => c === currentChapter && v === currentVerse);
+    }
 
-      verseGroup.innerHTML = '<span class="cv-label">Verse</span>';
-      verseNumbers.forEach(num => {
-        const box = document.createElement("div");
-        box.className = "cv-box" + (num === currentVerse ? " active" : "");
-        box.dataset.verse = num;
-        box.textContent = num;
-        box.addEventListener("click", () => {
-          currentVerse = num;
-          populateChapterVerseSelectors();
-          updateDisplay();
+    function updateNavButtons() {
+      const pairs = getVersePairs(currentTestament, currentBook);
+      const idx = currentPairIndex();
+      prevVerseBtn.disabled = idx <= 0;
+      nextVerseBtn.disabled = idx === -1 || idx >= pairs.length - 1;
+    }
+
+    function stepVerse(delta) {
+      const pairs = getVersePairs(currentTestament, currentBook);
+      const idx = currentPairIndex();
+      const nextIdx = idx + delta;
+      if (nextIdx < 0 || nextIdx >= pairs.length) return;
+      [currentChapter, currentVerse] = pairs[nextIdx];
+      updateDisplay();
+      updateNavButtons();
+    }
+
+    // Landing list: always derived from whatever testaments/books exist
+    // in `data` — add a book to the data and it appears here automatically,
+    // rendered as carved tiles on the same tablet.
+    function renderTextList() {
+      textListView.innerHTML = "";
+
+      Object.keys(data).forEach(testamentKey => {
+        const section = document.createElement("div");
+        section.className = "testament-section";
+
+        const heading = document.createElement("div");
+        heading.className = "testament-heading";
+        heading.textContent = testamentLabel(testamentKey);
+        section.appendChild(heading);
+
+        const grid = document.createElement("div");
+        grid.className = "book-grid";
+
+        Object.keys(data[testamentKey].books).forEach(bookName => {
+          const tile = document.createElement("button");
+          tile.type = "button";
+          tile.className = "carved book-tile";
+          tile.textContent = bookName;
+          tile.addEventListener("click", () => selectBook(testamentKey, bookName));
+          grid.appendChild(tile);
         });
-        verseGroup.appendChild(box);
+
+        section.appendChild(grid);
+        textListView.appendChild(section);
       });
+    }
+
+    function selectBook(testamentKey, bookName) {
+      currentTestament = testamentKey;
+      currentBook = bookName;
+
+      const pairs = getVersePairs(testamentKey, bookName);
+      [currentChapter, currentVerse] = pairs[0];
+
+      textListView.hidden = true;
+      readingView.hidden = false;
+
+      updateDisplay();
+      updateNavButtons();
+    }
+
+    function showTextList() {
+      readingView.hidden = true;
+      textListView.hidden = false;
     }
 
     function updateDisplay() {
@@ -470,27 +571,12 @@
       }
     }
 
-    testamentSelect.addEventListener("change", () => {
-      currentTestament = testamentSelect.value;
-      populateBooks();
-      currentChapter = 1;
-      currentVerse = 1;
-      populateChapterVerseSelectors();
-      updateDisplay();
-    });
+    prevVerseBtn.addEventListener("click", () => stepVerse(-1));
+    nextVerseBtn.addEventListener("click", () => stepVerse(1));
+    openListBtn.addEventListener("click", showTextList);
 
-    bookSelect.addEventListener("change", () => {
-      currentBook = bookSelect.value;
-      currentChapter = 1;
-      currentVerse = 1;
-      populateChapterVerseSelectors();
-      updateDisplay();
-    });
-
-    // Initial setup
-    populateBooks();
-    populateChapterVerseSelectors();
-    updateDisplay();
+    // Initial setup — land on the text list, not a pre-picked book
+    renderTextList();
   </script>
 </body>
 </html>

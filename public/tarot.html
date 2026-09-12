@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tarot</title>
+
+<style>
+
+  :root{
+    --sky-top:#eaf4ff;
+    --sky-mid:#dbeeff;
+    --sky-low:#c7e6ff;
+    --cloud:rgba(255,255,255,.75);
+    --ink:#3a4a5a;
+    --card:rgba(255,255,255,.22);
+    --card-border:rgba(120,170,220,.55);
+  }
+
+  html,body{
+    margin:0;
+    width:100%;
+    height:100%;
+  }
+
+  body{
+    position:relative;
+    overflow:hidden;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    background:linear-gradient(180deg,
+      var(--sky-top) 0%,
+      var(--sky-mid) 55%,
+      var(--sky-low) 100%);
+
+    font-family:Georgia,"Times New Roman",serif;
+    color:var(--ink);
+  }
+
+  /* soft drifting cloud blobs, purely decorative */
+  .cloud{
+    position:absolute;
+    border-radius:50%;
+    background:var(--cloud);
+    filter:blur(18px);
+    opacity:.8;
+    animation:drift 40s ease-in-out infinite;
+  }
+
+  .cloud.c1{ width:340px; height:140px; top:12%; left:-10%; animation-duration:52s; }
+  .cloud.c2{ width:260px; height:110px; top:62%; left:60%; animation-duration:46s; animation-delay:-10s; }
+  .cloud.c3{ width:200px; height:90px;  top:78%; left:-8%;  animation-duration:60s; animation-delay:-22s; }
+  .cloud.c4{ width:300px; height:120px; top:6%;  left:55%;  animation-duration:58s; animation-delay:-6s; }
+
+  @keyframes drift{
+    0%   { transform:translateX(0); }
+    50%  { transform:translateX(60px); }
+    100% { transform:translateX(0); }
+  }
+
+  a.home{
+    position:absolute;
+    top:20px;
+    left:24px;
+    font-size:.85rem;
+    letter-spacing:.06em;
+    color:var(--ink);
+    opacity:.55;
+    text-decoration:none;
+    z-index:5;
+  }
+  a.home:hover{ opacity:.9; }
+
+  /* --- the centerpiece --- */
+  .tarot-slab{
+    position:relative;
+    z-index:2;
+
+    width:min(34vw,280px);
+    height:min(46vw,380px);
+
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:14px;
+
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,.4) inset,
+      0 12px 40px rgba(120,170,220,.35),
+      0 0 60px rgba(255,255,255,.5);
+
+    backdrop-filter:blur(3px);
+
+    cursor:pointer;
+    transition:transform .35s ease, box-shadow .35s ease;
+  }
+
+  .tarot-slab:hover{
+    transform:translateY(-4px);
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,.55) inset,
+      0 18px 50px rgba(120,170,220,.42),
+      0 0 80px rgba(255,255,255,.65);
+  }
+
+  .tarot-slab:focus-visible{
+    outline:2px solid rgba(90,150,210,.8);
+    outline-offset:6px;
+  }
+
+  /* --- popup --- */
+  .veil{
+    position:fixed;
+    inset:0;
+    background:rgba(200,225,250,.45);
+    backdrop-filter:blur(3px);
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .3s ease;
+    z-index:10;
+  }
+
+  .veil.visible{
+    opacity:1;
+    pointer-events:auto;
+  }
+
+  .popup{
+    position:relative;
+
+    width:min(94vw,960px);
+    max-height:88vh;
+    overflow-y:auto;
+
+    padding:2.4rem 2.8rem;
+
+    background:linear-gradient(180deg, rgba(255,255,255,.92), rgba(225,240,255,.92));
+    border:1px solid rgba(150,190,230,.65);
+    border-radius:16px;
+
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,.6) inset,
+      0 20px 60px rgba(90,140,190,.35);
+
+    text-align:left;
+
+    transform:translateY(8px) scale(.97);
+    transition:transform .3s ease;
+  }
+
+  .veil.visible .popup{
+    transform:translateY(0) scale(1);
+  }
+
+  .popup .close{
+    position:absolute;
+    top:8px;
+    right:12px;
+
+    font-family:inherit;
+    font-size:1.1rem;
+    line-height:1;
+    color:rgba(58,74,90,.5);
+
+    background:none;
+    border:none;
+    cursor:pointer;
+  }
+
+  .popup .close:hover{ color:rgba(58,74,90,.9); }
+
+  /* --- spread view: Major Arcana (2x11) + Minor Arcana (4 suit columns) --- */
+  .section-label{
+    text-align:center;
+    font-style:italic;
+    font-size:.85rem;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:rgba(74,111,165,.65);
+    margin:0 0 .9rem;
+  }
+
+  .arcana-row{
+    display:flex;
+    gap:2.5rem;
+    justify-content:center;
+    margin-bottom:2.2rem;
+  }
+
+  .arcana-col{
+    flex:1;
+    max-width:240px;
+  }
+
+  .minor-row{
+    display:flex;
+    gap:1.6rem;
+    justify-content:center;
+    flex-wrap:wrap;
+  }
+
+  .minor-col{
+    flex:1;
+    min-width:150px;
+    max-width:210px;
+  }
+
+  .suit-heading{
+    text-align:center;
+    font-style:italic;
+    font-size:.95rem;
+    letter-spacing:.05em;
+    color:#4a6fa5;
+    margin-bottom:.5rem;
+  }
+
+  .tarot-item{
+    display:block;
+    width:100%;
+    text-align:left;
+
+    font-family:inherit;
+    font-size:.85rem;
+    color:var(--ink);
+
+    background:none;
+    border:none;
+    border-radius:6px;
+    padding:.32rem .55rem;
+    cursor:pointer;
+
+    transition:background-color .15s ease;
+  }
+
+  .tarot-item:hover,
+  .tarot-item:focus-visible{
+    background:rgba(120,170,220,.2);
+  }
+
+  /* --- card view --- */
+  .card-view{
+    text-align:center;
+  }
+
+  .back-link{
+    display:inline-block;
+    margin-bottom:1.2rem;
+
+    font-family:inherit;
+    font-size:.85rem;
+    color:var(--ink);
+    opacity:.6;
+
+    background:none;
+    border:none;
+    cursor:pointer;
+  }
+
+  .back-link:hover{ opacity:1; }
+
+  .card-image-frame{
+    position:relative; /* anchors the mini-tree slot without shifting this frame itself */
+
+    width:200px;
+    margin:0 auto 1.3rem;
+    padding:8px;
+
+    background:rgba(255,255,255,.55);
+    border:1px solid rgba(150,190,230,.5);
+    border-radius:10px;
+    box-shadow:0 8px 24px rgba(90,140,190,.25);
+  }
+
+  .card-image-frame img{
+    display:block;
+    width:100%;
+    height:auto;
+    border-radius:4px;
+  }
+
+  /* Mini Tree of Life — framed the same size as the RWS image, sitting
+     in the open space to its right, purely via absolute positioning (top
+     and bottom both pinned to 0, so it always matches the image frame's
+     height exactly) — the image itself never moves. Dark background so
+     the glows actually read, instead of washing out on the sky gradient. */
+  .mini-tree-slot{
+    position:absolute;
+    top:0;
+    bottom:0;
+    left:100%;
+    margin-left:28px;
+
+    width:200px;
+    padding:8px;
+    box-sizing:content-box;
+
+    background:radial-gradient(circle at 50% 40%, #15111f 0%, #05040a 85%);
+    border:1px solid rgba(150,190,230,.5);
+    border-radius:10px;
+    box-shadow:0 8px 24px rgba(90,140,190,.25);
+  }
+
+  .mini-tree-slot svg{
+    display:block;
+    width:100%;
+    height:100%;
+    overflow:visible;
+  }
+
+  @media (max-width:640px){
+    .mini-tree-slot{ display:none; }
+  }
+
+  .card-name{
+    font-size:1.5rem;
+    letter-spacing:.06em;
+    color:#4a6fa5;
+    margin-bottom:.7rem;
+  }
+
+  .card-desc{
+    max-width:380px;
+    margin:0 auto;
+
+    font-size:.95rem;
+    font-style:italic;
+    color:rgba(58,74,90,.75);
+  }
+
+  .card-correspondences{
+    display:flex;
+    flex-direction:column;
+    gap:.4rem;
+
+    max-width:300px;
+    margin:1.1rem auto 0;
+  }
+
+  .corr-row{
+    display:flex;
+    justify-content:space-between;
+    gap:1rem;
+
+    font-size:.85rem;
+    padding:.35rem .7rem;
+
+    background:rgba(120,170,220,.14);
+    border-radius:6px;
+  }
+
+  .corr-label{
+    font-style:italic;
+    color:rgba(58,74,90,.6);
+  }
+
+  .corr-value{
+    color:var(--ink);
+    font-weight:bold;
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    .cloud{ animation:none; }
+  }
+
+</style>
+</head>
+<body>
+
+<a class="home" href="index.html">&larr; Satyan</a>
+
+<div class="cloud c1"></div>
+<div class="cloud c2"></div>
+<div class="cloud c3"></div>
+<div class="cloud c4"></div>
+
+<div class="tarot-slab" id="tarotSlab" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Tarot"></div>
+
+<div class="veil" id="veil">
+  <div class="popup" role="dialog" aria-modal="true">
+    <button class="close" id="popupClose" aria-label="Close">&times;</button>
+
+    <div id="spread-view">
+      <div class="section-label">Major Arcana</div>
+      <div class="arcana-row">
+        <div class="arcana-col" id="majorCol1"></div>
+        <div class="arcana-col" id="majorCol2"></div>
+      </div>
+
+      <div class="section-label">Minor Arcana</div>
+      <div class="minor-row" id="minorRow"></div>
+    </div>
+
+    <div id="card-view" hidden class="card-view">
+      <button type="button" class="back-link" id="cardBack">&larr; Back to Spread</button>
+      <div class="card-image-frame">
+        <img id="cardImage" alt="">
+        <div class="mini-tree-slot">
+          <svg id="cardMiniTree" viewBox="0 0 400 700"></svg>
+        </div>
+      </div>
+      <div class="card-name" id="cardName"></div>
+      <div class="card-desc" id="cardDesc"></div>
+      <div class="card-correspondences" id="cardCorr"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  // Golden Dawn attribution (the RWS-standard lineage): each Major maps to
+  // a Hebrew letter and a specific path on the Tree of Life, and the kind
+  // of correspondence its card gets (element / planet / sign) depends on
+  // which of the three letter categories (Mother / Double / Simple) that
+  // letter falls into in the Sefer Yetzirah.
+  // Card art: the original 1909 Pamela Colman Smith illustrations, as
+  // reproduced in A.E. Waite's own 1911 companion book "The Pictorial Key
+  // to the Tarot" — public domain in the US (published before 1931),
+  // sourced from Wikimedia Commons. See scripts/fetch-tarot-images.sh.
+  const MAJOR_ARCANA = [
+    { name:"The Fool", img:"images/tarot/major/00-fool.jpg", letter:"Aleph", hebrew:"א", path:11, connects:"Kether–Chokmah", corrType:"Element", corrValue:"Air" },
+    { name:"The Magician", img:"images/tarot/major/01-magician.jpg", letter:"Beth", hebrew:"ב", path:12, connects:"Kether–Binah", corrType:"Planet", corrValue:"Mercury" },
+    { name:"The High Priestess", img:"images/tarot/major/02-high-priestess.jpg", letter:"Gimel", hebrew:"ג", path:13, connects:"Kether–Tiphareth", corrType:"Planet", corrValue:"Moon" },
+    { name:"The Empress", img:"images/tarot/major/03-empress.jpg", letter:"Daleth", hebrew:"ד", path:14, connects:"Chokmah–Binah", corrType:"Planet", corrValue:"Venus" },
+    { name:"The Emperor", img:"images/tarot/major/04-emperor.jpg", letter:"Heh", hebrew:"ה", path:15, connects:"Chokmah–Tiphareth", corrType:"Sign", corrValue:"Aries" },
+    { name:"The Hierophant", img:"images/tarot/major/05-hierophant.jpg", letter:"Vav", hebrew:"ו", path:16, connects:"Chokmah–Chesed", corrType:"Sign", corrValue:"Taurus" },
+    { name:"The Lovers", img:"images/tarot/major/06-lovers.jpg", letter:"Zayin", hebrew:"ז", path:17, connects:"Binah–Tiphareth", corrType:"Sign", corrValue:"Gemini" },
+    { name:"The Chariot", img:"images/tarot/major/07-chariot.jpg", letter:"Cheth", hebrew:"ח", path:18, connects:"Binah–Geburah", corrType:"Sign", corrValue:"Cancer" },
+    { name:"Strength", img:"images/tarot/major/08-strength.jpg", letter:"Teth", hebrew:"ט", path:19, connects:"Chesed–Geburah", corrType:"Sign", corrValue:"Leo" },
+    { name:"The Hermit", img:"images/tarot/major/09-hermit.jpg", letter:"Yod", hebrew:"י", path:20, connects:"Chesed–Tiphareth", corrType:"Sign", corrValue:"Virgo" },
+    { name:"Wheel of Fortune", img:"images/tarot/major/10-wheel-of-fortune.jpg", letter:"Kaph", hebrew:"כ", path:21, connects:"Chesed–Netzach", corrType:"Planet", corrValue:"Jupiter" },
+    { name:"Justice", img:"images/tarot/major/11-justice.jpg", letter:"Lamed", hebrew:"ל", path:22, connects:"Geburah–Tiphareth", corrType:"Sign", corrValue:"Libra" },
+    { name:"The Hanged Man", img:"images/tarot/major/12-hanged-man.jpg", letter:"Mem", hebrew:"מ", path:23, connects:"Geburah–Hod", corrType:"Element", corrValue:"Water" },
+    { name:"Death", img:"images/tarot/major/13-death.jpg", letter:"Nun", hebrew:"נ", path:24, connects:"Tiphareth–Netzach", corrType:"Sign", corrValue:"Scorpio" },
+    { name:"Temperance", img:"images/tarot/major/14-temperance.jpg", letter:"Samekh", hebrew:"ס", path:25, connects:"Tiphareth–Yesod", corrType:"Sign", corrValue:"Sagittarius" },
+    { name:"The Devil", img:"images/tarot/major/15-devil.jpg", letter:"Ayin", hebrew:"ע", path:26, connects:"Tiphareth–Hod", corrType:"Sign", corrValue:"Capricorn" },
+    { name:"The Tower", img:"images/tarot/major/16-tower.jpg", letter:"Peh", hebrew:"פ", path:27, connects:"Netzach–Hod", corrType:"Planet", corrValue:"Mars" },
+    { name:"The Star", img:"images/tarot/major/17-star.jpg", letter:"Tzaddi", hebrew:"צ", path:28, connects:"Netzach–Yesod", corrType:"Sign", corrValue:"Aquarius" },
+    { name:"The Moon", img:"images/tarot/major/18-moon.jpg", letter:"Qoph", hebrew:"ק", path:29, connects:"Netzach–Malkuth", corrType:"Sign", corrValue:"Pisces" },
+    { name:"The Sun", img:"images/tarot/major/19-sun.jpg", letter:"Resh", hebrew:"ר", path:30, connects:"Hod–Yesod", corrType:"Planet", corrValue:"Sun" },
+    { name:"Judgement", img:"images/tarot/major/20-judgement.jpg", letter:"Shin", hebrew:"ש", path:31, connects:"Hod–Malkuth", corrType:"Element", corrValue:"Fire" },
+    { name:"The World", img:"images/tarot/major/21-world.jpg", letter:"Tav", hebrew:"ת", path:32, connects:"Yesod–Malkuth", corrType:"Planet", corrValue:"Saturn" }
+  ];
+
+  const MINOR_RANKS = [
+    "Ace","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten",
+    "Page","Knight","Queen","King"
+  ];
+
+  const SUITS = ["Wands","Cups","Swords","Pentacles"];
+
+  // Each suit's classical element (Deck Structure), and — for the numbered
+  // cards only — the Sephirah its number lands on when Ace–10 is read
+  // straight onto the Tree of Life (Ace=Kether ... Ten=Malkuth).
+  const SUIT_ELEMENTS = { Wands:"Fire", Cups:"Water", Swords:"Air", Pentacles:"Earth" };
+
+  const SEPHIROT_BY_NUMBER = {
+    1:"Kether", 2:"Chokmah", 3:"Binah", 4:"Chesed", 5:"Geburah",
+    6:"Tiphareth", 7:"Netzach", 8:"Hod", 9:"Yesod", 10:"Malkuth"
+  };
+
+  // Mini Tree of Life — same node layout, Queen Scale colors, and 22
+  // paths as tree.html, so this reads as the same object across Blocks.
+  const svgNS = "http://www.w3.org/2000/svg";
+
+  const TREE_NODES = [
+    { key:"kether",    x:200, y:55,  color:"#f5f5f5", glow:"rgba(255,255,255,.85)" },
+    { key:"chokmah",   x:320, y:135, color:"#b7b7c2", glow:"rgba(190,190,205,.8)"  },
+    { key:"binah",     x:80,  y:135, color:"#3a2a45", glow:"rgba(160,90,210,.75)"  },
+    { key:"chesed",    x:320, y:300, color:"#3d7bf0", glow:"rgba(65,125,240,.8)"   },
+    { key:"geburah",   x:80,  y:300, color:"#d8342f", glow:"rgba(220,60,55,.8)"    },
+    { key:"tiphareth", x:200, y:380, color:"#f1c232", glow:"rgba(240,200,60,.85)"  },
+    { key:"netzach",   x:320, y:500, color:"#33a862", glow:"rgba(55,185,115,.8)"   },
+    { key:"hod",       x:80,  y:500, color:"#e6822a", glow:"rgba(230,140,45,.8)"   },
+    { key:"yesod",     x:200, y:560, color:"#9748b8", glow:"rgba(165,75,195,.8)"   },
+    { key:"malkuth",   x:200, y:650,
+      quarters:[
+        { d:"M 200 650 L 200 620 A 30 30 0 0 1 230 650 Z", color:"#b8a23c", glow:"rgba(200,175,70,.8)" },
+        { d:"M 200 650 L 230 650 A 30 30 0 0 1 200 680 Z", color:"#7b3f26", glow:"rgba(170,90,55,.8)"  },
+        { d:"M 200 650 L 200 680 A 30 30 0 0 1 170 650 Z", color:"#1c1c1c", glow:"rgba(120,120,130,.55)" },
+        { d:"M 200 650 L 170 650 A 30 30 0 0 1 200 620 Z", color:"#6b6b28", glow:"rgba(150,150,70,.8)"  }
+      ]
+    }
+  ];
+
+  const TREE_PATHS = [
+    ["kether","chokmah"], ["kether","binah"], ["kether","tiphareth"],
+    ["chokmah","binah"], ["chokmah","tiphareth"], ["chokmah","chesed"],
+    ["binah","tiphareth"], ["binah","geburah"],
+    ["chesed","geburah"], ["chesed","tiphareth"], ["chesed","netzach"],
+    ["geburah","tiphareth"], ["geburah","hod"],
+    ["tiphareth","netzach"], ["tiphareth","yesod"], ["tiphareth","hod"],
+    ["netzach","hod"], ["netzach","yesod"], ["netzach","malkuth"],
+    ["hod","yesod"], ["hod","malkuth"],
+    ["yesod","malkuth"]
+  ];
+
+  // King Scale — colors the 22 paths (Queen Scale colors the Sephirot
+  // instead). Same data as tree.html, so a lit path here matches what it
+  // would show there — and for a Major, it's literally that card's own
+  // path/letter, already named in its correspondence table above.
+  const TREE_PATH_DATA = {
+    "kether|chokmah":    "#f5efa0", "kether|binah":      "#f0e050",
+    "kether|tiphareth":  "#3a6fd8", "chokmah|binah":     "#1fae6e",
+    "chokmah|tiphareth": "#e8321f", "chokmah|chesed":    "#e85a1f",
+    "binah|tiphareth":   "#f2871a", "binah|geburah":     "#d9a441",
+    "chesed|geburah":    "#c8d84a", "chesed|tiphareth":  "#8fd84a",
+    "chesed|netzach":    "#8b4fc7", "geburah|tiphareth": "#1fae6e",
+    "geburah|hod":       "#1a3a8f", "tiphareth|netzach": "#2fae9e",
+    "tiphareth|yesod":   "#3a6fd8", "tiphareth|hod":     "#3f3f8f",
+    "netzach|hod":       "#e8321f", "netzach|yesod":     "#8b4fc7",
+    "netzach|malkuth":   "#8f1f4a", "hod|yesod":         "#f2871a",
+    "hod|malkuth":       "#ff5a1f", "yesod|malkuth":     "#3f3f8f"
+  };
+
+  function treeNode(key){
+    return TREE_NODES.find(n => n.key === key);
+  }
+
+  // Which Sephirah(s) a given card lights on the mini tree: a Major lights
+  // both ends of its path; a numbered Minor (Ace–10) lights the Sephirah
+  // its number lands on; a court card lights nothing (blank tree).
+  function litKeysForCard(name){
+    const major = MAJOR_ARCANA.find(c => c.name === name);
+    if (major) {
+      return major.connects.split("–").map(s => s.trim().toLowerCase());
+    }
+
+    const minor = parseMinorName(name);
+    if (minor && minor.number <= 10) {
+      return [SEPHIROT_BY_NUMBER[minor.number].toLowerCase()];
+    }
+
+    return [];
+  }
+
+  function renderMiniTree(svg, litKeys){
+    svg.innerHTML = "";
+    const lit = new Set(litKeys);
+
+    TREE_PATHS.forEach(([a, b]) => {
+      const na = treeNode(a), nb = treeNode(b);
+      const pathIsLit = lit.has(a) && lit.has(b);
+      const line = document.createElementNS(svgNS, "line");
+      line.setAttribute("x1", na.x);
+      line.setAttribute("y1", na.y);
+      line.setAttribute("x2", nb.x);
+      line.setAttribute("y2", nb.y);
+
+      if (pathIsLit) {
+        const color = TREE_PATH_DATA[`${a}|${b}`];
+        line.setAttribute("stroke", color);
+        line.setAttribute("stroke-width", "2.5");
+        line.style.filter = `drop-shadow(0 0 5px ${color})`;
+      } else {
+        line.setAttribute("stroke", "rgba(180,170,220,.28)");
+        line.setAttribute("stroke-width", "1.2");
+      }
+      svg.appendChild(line);
+    });
+
+    TREE_NODES.forEach(node => {
+      const isLit = lit.has(node.key);
+
+      if (node.quarters) {
+        node.quarters.forEach(q => {
+          const path = document.createElementNS(svgNS, "path");
+          path.setAttribute("d", q.d);
+          path.setAttribute("stroke", isLit ? "rgba(255,255,255,.7)" : "rgba(200,190,230,.4)");
+          path.setAttribute("stroke-width", "1.2");
+          if (isLit) {
+            path.setAttribute("fill", q.color);
+            path.style.filter = `drop-shadow(0 0 4px ${q.glow})`;
+          } else {
+            path.setAttribute("fill", "rgba(255,255,255,.05)");
+          }
+          svg.appendChild(path);
+        });
+        return;
+      }
+
+      const circle = document.createElementNS(svgNS, "circle");
+      circle.setAttribute("cx", node.x);
+      circle.setAttribute("cy", node.y);
+      circle.setAttribute("r", 30);
+      circle.setAttribute("stroke-width", "1.5");
+
+      if (isLit) {
+        circle.setAttribute("fill", node.color);
+        circle.setAttribute("stroke", "rgba(255,255,255,.7)");
+        circle.style.filter = `drop-shadow(0 0 8px ${node.glow}) drop-shadow(0 0 18px ${node.glow})`;
+      } else {
+        circle.setAttribute("fill", "rgba(255,255,255,.05)");
+        circle.setAttribute("stroke", "rgba(200,190,230,.4)");
+      }
+
+      svg.appendChild(circle);
+    });
+  }
+
+  function parseMinorName(name){
+    const match = name.match(/^(.+) of (Wands|Cups|Swords|Pentacles)$/);
+    if (!match) return null;
+    // MINOR_RANKS is in file order too: Ace=01 ... Ten=10, Page=11 ... King=14
+    const number = MINOR_RANKS.indexOf(match[1]) + 1;
+    return { rank: match[1], suit: match[2], number };
+  }
+
+  function minorImagePath(suit, number){
+    const padded = String(number).padStart(2, "0");
+    return `images/tarot/minor/${suit.toLowerCase()}-${padded}.jpg`;
+  }
+
+  const slab = document.getElementById("tarotSlab");
+  const veil = document.getElementById("veil");
+  const close = document.getElementById("popupClose");
+
+  const spreadView = document.getElementById("spread-view");
+  const cardView = document.getElementById("card-view");
+  const cardBack = document.getElementById("cardBack");
+  const cardImage = document.getElementById("cardImage");
+  const cardName = document.getElementById("cardName");
+  const cardDesc = document.getElementById("cardDesc");
+  const cardCorr = document.getElementById("cardCorr");
+  const cardMiniTree = document.getElementById("cardMiniTree");
+
+  function makeItem(name){
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "tarot-item";
+    btn.textContent = name;
+    btn.addEventListener("click", () => openCard(name));
+    return btn;
+  }
+
+  function renderSpread(){
+    const col1 = document.getElementById("majorCol1");
+    const col2 = document.getElementById("majorCol2");
+    col1.innerHTML = "";
+    col2.innerHTML = "";
+    MAJOR_ARCANA.slice(0, 11).forEach(card => col1.appendChild(makeItem(card.name)));
+    MAJOR_ARCANA.slice(11, 22).forEach(card => col2.appendChild(makeItem(card.name)));
+
+    const minorRow = document.getElementById("minorRow");
+    minorRow.innerHTML = "";
+    SUITS.forEach(suit => {
+      const col = document.createElement("div");
+      col.className = "minor-col";
+
+      const heading = document.createElement("div");
+      heading.className = "suit-heading";
+      heading.textContent = suit;
+      col.appendChild(heading);
+
+      MINOR_RANKS.forEach(rank => col.appendChild(makeItem(`${rank} of ${suit}`)));
+
+      minorRow.appendChild(col);
+    });
+  }
+
+  function addCorrRow(label, value){
+    const row = document.createElement("div");
+    row.className = "corr-row";
+
+    const labelEl = document.createElement("span");
+    labelEl.className = "corr-label";
+    labelEl.textContent = label;
+
+    const valueEl = document.createElement("span");
+    valueEl.className = "corr-value";
+    valueEl.textContent = value;
+
+    row.appendChild(labelEl);
+    row.appendChild(valueEl);
+    cardCorr.appendChild(row);
+  }
+
+  function openCard(name){
+    const major = MAJOR_ARCANA.find(c => c.name === name);
+    cardName.textContent = name;
+    cardCorr.innerHTML = "";
+
+    if (major) {
+      cardImage.src = major.img;
+      cardImage.alt = name;
+      cardDesc.textContent = `Path ${major.path} on the Tree of Life, connecting ${major.connects}.`;
+      addCorrRow("Hebrew Letter", `${major.letter} (${major.hebrew})`);
+      addCorrRow(major.corrType, major.corrValue);
+    } else {
+      const minor = parseMinorName(name);
+
+      if (minor) {
+        cardImage.src = minorImagePath(minor.suit, minor.number);
+        cardImage.alt = name;
+      }
+
+      if (minor && minor.number <= 10) {
+        // Ace–10: the suit's element, plus the Sephirah its number lands on
+        const sephirah = SEPHIROT_BY_NUMBER[minor.number];
+        cardDesc.textContent = `The ${minor.rank} of ${minor.suit} sits at ${sephirah} on the Tree of Life — ${sephirah}'s character, tinted by ${SUIT_ELEMENTS[minor.suit]}.`;
+        addCorrRow("Element", SUIT_ELEMENTS[minor.suit]);
+        addCorrRow("Sephirah", `${sephirah} (${minor.number})`);
+      } else if (minor) {
+        // Court cards read as people/roles rather than situations —
+        // no further per-rank correspondence given yet.
+        cardDesc.textContent = `The ${minor.rank} of ${minor.suit} reads as a person or energy within the suit, not a situation.`;
+        addCorrRow("Element", SUIT_ELEMENTS[minor.suit]);
+      } else {
+        cardImage.src = "";
+        cardImage.alt = "";
+        cardDesc.textContent = `Placeholder reading for ${name}. Full meaning, symbolism, and artwork arrive in a later pass.`;
+      }
+    }
+
+    renderMiniTree(cardMiniTree, litKeysForCard(name));
+
+    spreadView.hidden = true;
+    cardView.hidden = false;
+  }
+
+  function backToSpread(){
+    cardView.hidden = true;
+    spreadView.hidden = false;
+  }
+
+  function open(){
+    backToSpread();
+    veil.classList.add("visible");
+  }
+  function shut(){ veil.classList.remove("visible"); }
+
+  slab.addEventListener("click", open);
+  slab.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+  });
+
+  close.addEventListener("click", shut);
+  cardBack.addEventListener("click", backToSpread);
+  veil.addEventListener("click", (e) => { if (e.target === veil) shut(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") shut(); });
+
+  renderSpread();
+})();
+</script>
+
+</body>
+</html>

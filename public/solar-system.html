@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Solar System — Prototype</title>
+
+<link rel="stylesheet" href="solar-system.css">
+
+</head>
+<body>
+
+<!-- Development prototype. Top-down, 2D. Sun-centered by default while in
+     development; Earth-centered is the intended default visitor experience —
+     a change of reference built on the same engine. See docs/SOLAR_SYSTEM.md. -->
+
+<main class="layout">
+
+    <svg id="orrery" class="orrery" viewBox="-60 -60 1120 1120" role="img"
+         aria-label="Top-down view of the Sun and six planets at their positions for the selected date"></svg>
+
+    <section class="panel">
+
+        <p class="date" id="dateReadout" aria-live="off"></p>
+        <p class="validity" id="validityNote" hidden>Outside 1800–2050: positions lose accuracy.</p>
+        <p class="phase" id="moonPhase"></p>
+
+        <div class="controls">
+            <label>Center
+                <select id="frame">
+                    <option value="helio" selected>Sun</option>
+                    <option value="geo">Earth</option>
+                </select>
+            </label>
+        </div>
+
+        <div class="controls">
+            <button id="backDay" title="Back one day">−1d</button>
+            <button id="backHour" title="Back one hour">−1h</button>
+            <button id="play" aria-pressed="false">Play</button>
+            <button id="fwdHour" title="Forward one hour">+1h</button>
+            <button id="fwdDay" title="Forward one day">+1d</button>
+        </div>
+
+        <div class="controls">
+            <button id="direction">Forward</button>
+            <label>Speed
+                <select id="speed">
+                    <option value="0.041666666666666664">1 hour / s</option>
+                    <option value="0.25">6 hours / s</option>
+                    <option value="1" selected>1 day / s</option>
+                    <option value="7">1 week / s</option>
+                    <option value="30">30 days / s</option>
+                    <option value="365.25">1 year / s</option>
+                </select>
+            </label>
+        </div>
+
+        <div class="controls">
+            <label>Go to <input type="datetime-local" id="dateInput"></label>
+            <button id="now">Now</button>
+        </div>
+
+        <div class="controls">
+            <label>Scale
+                <select id="scale">
+                    <option value="even" selected>Even rings</option>
+                    <option value="log">Logarithmic</option>
+                    <option value="true">True distance</option>
+                </select>
+            </label>
+        </div>
+
+        <table class="positions">
+            <thead>
+                <tr><th scope="col">Body</th><th scope="col">Longitude</th><th scope="col">Distance</th><th scope="col"><span class="visually-hidden">Retrograde</span></th></tr>
+            </thead>
+            <tbody id="positions"></tbody>
+        </table>
+
+        <p class="note" id="tableNote"></p>
+
+        <p class="back"><a href="index.html">← Satyan</a></p>
+
+    </section>
+
+</main>
+
+<script src="nebulae.js"></script>
+<script src="solar-system.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,245 @@
+/* Solar System prototype. Visual treatment still to apply is collected in
+   docs/SOLAR_SYSTEM.md. */
+
+:root{
+    --deep:#070d22;       /* dark, soothing blue — near black, but not */
+    --deep-edge:#03061a;
+    --deep-core:#0c1638;
+    --ink:#d8def2;
+    --ink-dim:#8e98bd;
+    --line:rgba(170,190,255,.16);
+    --panel:rgba(10,18,46,.72);
+    --control:#101a40;
+    --control-border:#26346a;
+}
+
+html, body{
+    margin:0;
+    min-height:100%;
+}
+
+body{
+    background:
+        radial-gradient(ellipse at 50% 45%, var(--deep-core) 0%, var(--deep) 45%, var(--deep-edge) 100%)
+        fixed;
+    background-color:var(--deep);
+    color:var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    overflow-x:hidden;
+}
+
+/* --- Nebulae (built by nebulae.js) --- */
+
+.sky{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    overflow:hidden;
+    pointer-events:none;
+}
+
+.nebula{
+    position:absolute;
+    mix-blend-mode:screen;
+    animation-name:nebula-drift;
+    animation-timing-function:ease-in-out;
+    animation-iteration-count:infinite;
+    animation-direction:alternate;
+    will-change:transform;
+}
+
+.lobe{
+    position:absolute;
+    animation-name:lobe-shift;
+    animation-timing-function:ease-in-out;
+    animation-iteration-count:infinite;
+    animation-direction:alternate;
+    will-change:transform;
+}
+
+@keyframes nebula-drift{
+    from{ transform:translate(0,0) rotate(0deg); }
+    to{ transform:translate(var(--dx),var(--dy)) rotate(var(--rot)); }
+}
+
+@keyframes lobe-shift{
+    from{ transform:translate(0,0) scale(1); }
+    to{ transform:translate(var(--bx),var(--by)) scale(var(--bs)); }
+}
+
+@media (prefers-reduced-motion: reduce){
+    .nebula, .lobe{ animation:none; }
+}
+
+/* --- Layout --- */
+
+.layout{
+    position:relative;
+    z-index:1;
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    align-items:flex-start;
+    gap:24px;
+    padding:16px;
+    box-sizing:border-box;
+}
+
+.orrery{
+    width:min(92vh, 100%);
+    max-width:900px;
+    height:auto;
+    flex:1 1 480px;
+}
+
+/* --- SVG --- */
+
+.reference line{
+    stroke:rgba(170,190,255,.22);
+    stroke-dasharray:4 6;
+}
+
+.reference-label{
+    fill:var(--ink-dim);
+    font-size:14px;
+}
+
+.orbit{
+    fill:none;
+    stroke:var(--line);
+    stroke-width:1;
+}
+
+.orbit.schematic{
+    stroke-dasharray:2 4;
+}
+
+.orbit.trail{
+    stroke-opacity:.45;
+    stroke-width:1.2;
+}
+
+.sun{
+    fill:#f5d76e;
+}
+
+.body-label{
+    fill:rgba(216,222,242,.75);
+    font-size:14px;
+    pointer-events:none;
+}
+
+/* --- Panel --- */
+
+.panel{
+    flex:0 1 310px;
+    min-width:260px;
+    padding:14px 16px;
+    background:var(--panel);
+    border:1px solid var(--control-border);
+    border-radius:8px;
+    box-sizing:border-box;
+}
+
+.date{
+    font-size:1.3rem;
+    margin:0 0 4px;
+}
+
+.validity{
+    color:#e0a060;
+    font-size:.85rem;
+    margin:0 0 8px;
+}
+
+.phase{
+    color:var(--ink-dim);
+    font-size:.9rem;
+    margin:0 0 6px;
+}
+
+.controls{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:6px;
+    margin:10px 0;
+}
+
+.controls label{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-size:.9rem;
+}
+
+button, select, input{
+    font:inherit;
+    font-size:.9rem;
+    background:var(--control);
+    color:var(--ink);
+    border:1px solid var(--control-border);
+    border-radius:4px;
+    padding:4px 8px;
+    color-scheme:dark;
+}
+
+button{ cursor:pointer; }
+
+button:hover{ border-color:#4a5ca8; }
+
+button:focus-visible, select:focus-visible, input:focus-visible{
+    outline:2px solid white;
+    outline-offset:2px;
+}
+
+.positions{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:14px;
+    font-size:.9rem;
+    font-variant-numeric:tabular-nums;
+}
+
+.positions th, .positions td{
+    padding:3px 6px;
+    text-align:right;
+    border-bottom:1px solid rgba(170,190,255,.1);
+}
+
+.positions th[scope="row"], .positions thead th:first-child{
+    text-align:left;
+    font-weight:normal;
+}
+
+.positions .retro{
+    color:#ff9bb0;
+    width:1.2em;
+    padding-left:0;
+}
+
+.swatch{
+    display:inline-block;
+    width:9px;
+    height:9px;
+    border-radius:50%;
+    margin-right:6px;
+}
+
+.note{
+    font-size:.8rem;
+    color:var(--ink-dim);
+}
+
+.back a{
+    color:var(--ink-dim);
+}
+
+.visually-hidden{
+    position:absolute;
+    width:1px;
+    height:1px;
+    overflow:hidden;
+    clip:rect(0 0 0 0);
+    white-space:nowrap;
+}
